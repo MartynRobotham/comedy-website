@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { YOUTUBE_VIDEOS } from '../data/videos.ts';
 ---
 
 <Layout>
@@ -7,11 +8,12 @@ import Layout from '../layouts/Layout.astro';
 
 	<header class="site-header">
 		<div class="container header-inner">
-			<a class="site-name" href="#home" aria-label="Lorem ipsum home">Lorem ipsum</a>
+			<a class="site-name" href="#home" aria-label=""></a>
 			<nav aria-label="Main navigation">
 				<ul class="nav-list">
 					<li><a href="#about">About</a></li>
 					<li><a href="#events">Events</a></li>
+					<li><a href="#videos">Videos</a></li>
 					<li><a href="#socials">Socials</a></li>
 				</ul>
 			</nav>
@@ -20,15 +22,13 @@ import Layout from '../layouts/Layout.astro';
 
 	<main id="main-content" class="container">
 		<section id="home" class="intro" aria-labelledby="page-title">
-			<p class="eyebrow">Lorem ipsum</p>
-			<h1 id="page-title">Lorem ipsum dolor sit amet</h1>
-			<p class="intro-copy">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+			<h1 id="page-title">Martyn Robotham - Stand up Comedian and MC</h1>
+			<p class="intro-copy">Martyn Robotham delivers sharp one-liners and clever observational comedy with effortless wit. Finding humour in the everyday, Martyn combines quick punchlines with a brilliantly dry delivery, making the ordinary unexpectedly hilarious. Smart, funny and refreshingly to the point, he's an act that keeps audiences laughing from start to finish.</p>
 		</section>
 
 		<section id="about" class="content-section" aria-labelledby="about-title">
 			<h2 id="about-title">About</h2>
-			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante. Praesent commodo cursus magna, vel scelerisque nisl consectetur.</p>
-			<p>Donec ullamcorper nulla non metus auctor fringilla. Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum.</p>
+			<p>Started performing in 2025, performed MC work.</p>
 		</section>
 
 		<section id="events" class="content-section" aria-labelledby="events-title">
@@ -40,51 +40,67 @@ import Layout from '../layouts/Layout.astro';
 			</ul>
 		</section>
 
+		<section id="videos" class="video-section" aria-labelledby="videos-title">
+			<p class="eyebrow">A LITTLE SOMETHING TO WATCH</p>
+			<h2 id="videos-title">Comedy clips</h2>
+			<p class="video-intro">A few favourite moments. Pick one and have a laugh.</p>
+			<div class="video-grid" id="video-grid">
+				{YOUTUBE_VIDEOS.map((video, index) => (
+					<article class:list={['video-card', index >= 3 && 'video-card-hidden']}>
+						<a class="video-thumbnail" href={video.youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${video.title} on YouTube`}>
+							<span class={`thumbnail-art thumbnail-art-${(index % 3) + 1}`} aria-hidden="true"><span class="thumbnail-face">☺</span></span>
+							<span class="play-icon" aria-hidden="true">▶</span>
+							<span class="video-tag">{video.tag}</span>
+						</a>
+						<div class="video-caption">
+							<div><h3>{video.title}</h3><p>{video.creator}</p></div>
+							<span aria-hidden="true" class="video-arrow">↗</span>
+						</div>
+					</article>
+				))}
+			</div>
+			<div class="video-controls">
+				<p id="video-count" aria-live="polite">{Math.min(3, YOUTUBE_VIDEOS.length)} of {YOUTUBE_VIDEOS.length} videos</p>
+				<button id="video-toggle" type="button" aria-expanded="false" hidden={YOUTUBE_VIDEOS.length <= 3}>Show more <span aria-hidden="true">＋</span></button>
+			</div>
+		</section>
+
 		<section id="socials" class="content-section" aria-labelledby="socials-title">
 			<h2 id="socials-title">Socials</h2>
-			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+			<p>Follow along for clips, dates, and updates.</p>
 			<ul class="social-list">
-				<li>Lorem ipsum</li>
-				<li>Dolor sit amet</li>
-				<li>Consectetur adipiscing</li>
+				<li>
+					<a class="social-link" href="https://www.instagram.com/notthatmartynrobotham/" aria-label="Instagram">
+						<svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+						<span>Instagram</span>
+					</a>
+				</li>
+				<li>
+					<a class="social-link" href="https://www.facebook.com/profile.php?id=61586038744137" aria-label="Facebook">
+						<svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2m13 2h-2.5A3.5 3.5 0 0 0 12 8.5V11h-2v3h2v7h3v-7h3v-3h-3V9a1 1 0 0 1 1-1h2V5z"/></svg>
+						<span>Facebook</span>
+					</a>
+				</li>
 			</ul>
 		</section>
 	</main>
 
-	<footer class="site-footer">
-		<div class="container"><p>Lorem ipsum dolor sit amet.</p></div>
-	</footer>
+	<!--<footer class="site-footer">-->
+	<!--	<div class="container"><p>Lorem ipsum dolor sit amet.</p></div>-->
+	<!--</footer>-->
 </Layout>
 
-<style>
-	:global(*) { box-sizing: border-box; }
-	:global(html) { scroll-behavior: smooth; }
-	:global(body) { margin: 0; color: #1a1a1a; background: #fff; font-family: system-ui, sans-serif; line-height: 1.6; }
-	:global(a) { color: #111; text-underline-offset: 0.2em; }
-	:global(a:hover) { text-decoration-thickness: 0.15em; }
-	:global(a:focus-visible) { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 2px; }
-	.container { width: min(100% - 2rem, 62rem); margin-inline: auto; }
-	.skip-link { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 1; padding: 0.65rem 0.9rem; color: #fff; background: #111; transform: translateY(-150%); }
-	.skip-link:focus { transform: translateY(0); }
-	.site-header { border-bottom: 1px solid #767676; }
-	.header-inner { min-height: 4.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-	.site-name { font-weight: 700; }
-	.nav-list, .event-list, .social-list { margin: 0; padding: 0; list-style: none; }
-	.nav-list { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-	.intro { padding-block: clamp(3rem, 10vw, 7rem); max-width: 48rem; }
-	.eyebrow { margin: 0 0 0.5rem; font-weight: 700; }
-	h1, h2, h3 { line-height: 1.2; }
-	h1 { max-width: 14ch; margin: 0; font-size: clamp(2.5rem, 8vw, 5rem); }
-	.intro-copy { max-width: 38rem; font-size: 1.2rem; }
-	.content-section { padding-block: 2.5rem; border-top: 1px solid #767676; scroll-margin-top: 1rem; }
-	.content-section h2 { margin-top: 0; font-size: 2rem; }
-	.content-section p { max-width: 42rem; }
-	.event-list { display: grid; gap: 1rem; }
-	.event-list li { padding: 1rem 0; border-bottom: 1px solid #767676; }
-	.event-list h3 { margin: 0 0 0.35rem; }
-	.event-list p { margin: 0; }
-	.social-list { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
-	.site-footer { margin-top: 2rem; padding-block: 1.5rem; border-top: 1px solid #767676; }
-	.site-footer p { margin: 0; }
-	@media (prefers-reduced-motion: reduce) { :global(html) { scroll-behavior: auto; } }
-</style>
+<script>
+	const videoCards = [...document.querySelectorAll<HTMLElement>('.video-card')];
+	const videoToggle = document.querySelector<HTMLButtonElement>('#video-toggle');
+	const videoCount = document.querySelector<HTMLElement>('#video-count');
+	let videosExpanded = false;
+
+	videoToggle?.addEventListener('click', () => {
+		videosExpanded = !videosExpanded;
+		videoCards.forEach((card, index) => card.classList.toggle('video-card-hidden', !videosExpanded && index >= 3));
+		videoToggle.innerHTML = videosExpanded ? 'Show less <span aria-hidden="true">−</span>' : 'Show more <span aria-hidden="true">＋</span>';
+		videoToggle.setAttribute('aria-expanded', String(videosExpanded));
+		if (videoCount) videoCount.textContent = videosExpanded ? `${videoCards.length} videos` : `${Math.min(3, videoCards.length)} of ${videoCards.length} videos`;
+	});
+</script>
