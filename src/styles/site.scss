@@ -308,6 +308,9 @@ h1 {
   margin-left: 0.4rem;
   color: var(--color-accent);
 }
+.video-controls:hover button span {
+  color: var(--color-background);
+}
 .site-footer {
   margin-top: 2rem;
   padding-block: 1.5rem;
