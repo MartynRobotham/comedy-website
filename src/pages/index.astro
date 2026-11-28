@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { YOUTUBE_VIDEOS } from '../data/videos.ts';
-import { formatEventDate, getNextEvents } from '../lib/events.ts';
+import { formatEventDate, getNextEvents, getYouTubeVideos } from '../lib/events.ts';
 
 const env = import.meta.env ?? {};
 const upcomingEvents = await getNextEvents({
@@ -9,6 +8,11 @@ const upcomingEvents = await getNextEvents({
 	spreadsheetId: env.GOOGLE_SHEETS_SPREADSHEET_ID,
 	range: env.GOOGLE_SHEETS_EVENT_RANGE || 'A:C',
 }, 3);
+const youtubeVideos = await getYouTubeVideos({
+	apiKey: env.GOOGLE_SHEETS_API_KEY,
+	spreadsheetId: env.GOOGLE_SHEETS_SPREADSHEET_ID,
+	range: env.GOOGLE_SHEETS_URL_RANGE || "'YT_URLS'!A:C",
+});
 ---
 
 <Layout>
@@ -59,7 +63,7 @@ const upcomingEvents = await getNextEvents({
 			<h2 id="videos-title">Comedy clips</h2>
 			<p class="video-intro">A few favourite moments. Pick one and have a laugh.</p>
 			<div class="video-grid" id="video-grid">
-				{YOUTUBE_VIDEOS.map((video, index) => (
+				{youtubeVideos.map((video, index) => (
 					<article class:list={['video-card', index >= 3 && 'video-card-hidden']}>
 						<a class="video-thumbnail" href={video.youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${video.title} on YouTube`}>
 							<span class={`thumbnail-art thumbnail-art-${(index % 3) + 1}`} aria-hidden="true"><span class="thumbnail-face">☺</span></span>
@@ -67,15 +71,15 @@ const upcomingEvents = await getNextEvents({
 							<span class="video-tag">{video.tag}</span>
 						</a>
 						<div class="video-caption">
-							<div><h3>{video.title}</h3><p>{video.creator}</p></div>
+							<div><h3>{video.title}</h3></div>
 							<span aria-hidden="true" class="video-arrow">↗</span>
 						</div>
 					</article>
 				))}
 			</div>
 			<div class="video-controls">
-				<p id="video-count" aria-live="polite">{Math.min(3, YOUTUBE_VIDEOS.length)} of {YOUTUBE_VIDEOS.length} videos</p>
-				<button id="video-toggle" type="button" aria-expanded="false" hidden={YOUTUBE_VIDEOS.length <= 3}>Show more <span aria-hidden="true">＋</span></button>
+				<p id="video-count" aria-live="polite">{Math.min(3, youtubeVideos.length)} of {youtubeVideos.length} videos</p>
+				<button id="video-toggle" type="button" aria-expanded="false" hidden={youtubeVideos.length <= 3}>Show more <span aria-hidden="true">＋</span></button>
 			</div>
 		</section>
 

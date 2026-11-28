@@ -15,6 +15,12 @@ export type EventSheetConfig = {
 	range?: string;
 };
 
+export type YouTubeVideo = {
+	title: string;
+	tag: string;
+	youtubeUrl: string;
+};
+
 function parseSheetDate(value: string): string | undefined {
 	const isoDate = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
 	const ukDate = value.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
@@ -53,6 +59,34 @@ function safeUrl(value: string): string | undefined {
 	}
 }
 
+async function getSheetValues(config: EventSheetConfig, defaultRange: string): Promise<SheetValue[][]> {
+	const { apiKey, spreadsheetId, range = defaultRange } = config;
+	if (!apiKey || !spreadsheetId || spreadsheetId === 'YOUR_SPREADSHEET_ID') return [];
+
+	const requestRange = (rangeName: string) => {
+		const url = new URL(
+			`${SHEETS_API_URL}/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(rangeName)}`,
+		);
+		url.searchParams.set('key', apiKey);
+		url.searchParams.set('valueRenderOption', 'FORMATTED_VALUE');
+		return fetch(url);
+	};
+
+	let response = await requestRange(range);
+	if (!response.ok && response.status === 400 && range.includes('!')) {
+		const errorText = await response.clone().text();
+		if (errorText.includes('Unable to parse range')) {
+			response = await requestRange(range.slice(range.lastIndexOf('!') + 1));
+		}
+	}
+	if (!response.ok) {
+		throw new Error(`Google Sheets request failed (${response.status}): ${await response.text()}`);
+	}
+
+	const data = (await response.json()) as { values?: SheetValue[][] };
+	return data.values ?? [];
+}
+
 function londonToday(): string {
 	const parts = new Intl.DateTimeFormat('en-GB', {
 		timeZone: 'Europe/London',
@@ -72,30 +106,7 @@ export async function getNextEvents(config: EventSheetConfig, limit = 3): Promis
 		return [];
 	}
 
-	const requestRange = (rangeName: string) => {
-		const url = new URL(
-			`${SHEETS_API_URL}/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(rangeName)}`,
-		);
-		url.searchParams.set('key', apiKey);
-		url.searchParams.set('valueRenderOption', 'FORMATTED_VALUE');
-		return fetch(url);
-	};
-
-	let response = await requestRange(range);
-	if (!response.ok && response.status === 400 && range.includes('!')) {
-		const errorText = await response.clone().text();
-		if (errorText.includes('Unable to parse range')) {
-			const firstSheetRange = range.slice(range.lastIndexOf('!') + 1);
-			response = await requestRange(firstSheetRange);
-		}
-	}
-
-	if (!response.ok) {
-		throw new Error(`Google Sheets request failed (${response.status}): ${await response.text()}`);
-	}
-
-	const data = (await response.json()) as { values?: SheetValue[][] };
-	const [headerRow = [], ...rows] = data.values ?? [];
+	const [headerRow = [], ...rows] = await getSheetValues({ ...config, range }, 'A:C');
 	const headers = headerRow.map((value) => String(value).trim().toLowerCase());
 	const column = (...names: string[]): number | undefined => {
 		const index = headers.findIndex((header) => names.includes(header));
@@ -128,6 +139,31 @@ export async function getNextEvents(config: EventSheetConfig, limit = 3): Promis
 		.filter((event): event is EventItem => event !== undefined)
 		.sort((a, b) => a.date.localeCompare(b.date))
 		.slice(0, Math.max(0, limit));
+}
+
+/** Reads YouTube URL, Title, and Tag columns from the configured sheet range. */
+export async function getYouTubeVideos(config: EventSheetConfig): Promise<YouTubeVideo[]> {
+	if (!config.apiKey || !config.spreadsheetId || config.spreadsheetId === 'YOUR_SPREADSHEET_ID') {
+		console.warn('Google Sheets YouTube videos are not configured; showing no videos.');
+		return [];
+	}
+
+	const [headerRow = [], ...rows] = await getSheetValues(config, "'YT_URLS'!A:C");
+	const headers = headerRow.map((value) => String(value).trim().toLowerCase());
+	const urlIndex = headers.indexOf('url');
+	const titleIndex = headers.indexOf('title');
+	const tagIndex = headers.indexOf('tag');
+	if (urlIndex < 0 || titleIndex < 0 || tagIndex < 0) {
+		throw new Error('The YT_URLS sheet needs “URL”, “Title”, and “Tag” column headings.');
+	}
+
+	return rows.flatMap((row): YouTubeVideo[] => {
+		const youtubeUrl = safeUrl(cell(row, urlIndex));
+		if (!youtubeUrl || !/^(www\.)?(youtube\.com|youtu\.be)$/i.test(new URL(youtubeUrl).hostname)) return [];
+		const title = cell(row, titleIndex);
+		if (!title) return [];
+		return [{ title, tag: cell(row, tagIndex), youtubeUrl }];
+	});
 }
 
 export function formatEventDate(isoDate: string): string {

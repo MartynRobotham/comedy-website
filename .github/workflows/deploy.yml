@@ -37,6 +37,7 @@ jobs:
           GOOGLE_SHEETS_API_KEY: ${{ secrets.GOOGLE_SHEETS_API_KEY }}
           GOOGLE_SHEETS_SPREADSHEET_ID: ${{ vars.GOOGLE_SHEETS_SPREADSHEET_ID }}
           GOOGLE_SHEETS_EVENT_RANGE: ${{ vars.GOOGLE_SHEETS_EVENT_RANGE }}
+          GOOGLE_SHEETS_URL_RANGE: ${{ vars.GOOGLE_SHEETS_URL_RANGE }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
