@@ -7,7 +7,7 @@ const env = import.meta.env ?? {};
 const upcomingEvents = await getNextEvents({
 	apiKey: env.GOOGLE_SHEETS_API_KEY,
 	spreadsheetId: env.GOOGLE_SHEETS_SPREADSHEET_ID,
-	range: env.GOOGLE_SHEETS_RANGE || 'A:C',
+	range: env.GOOGLE_SHEETS_EVENT_RANGE || 'A:C',
 }, 3);
 ---
 

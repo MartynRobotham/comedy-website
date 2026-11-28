@@ -10,7 +10,7 @@ The Events section reads the sheet at build time and renders the next three futu
 
 `Date` and `Event` are required. `Venue`, `Location`, `Time`, and `Tickets` are optional. Use `YYYY-MM-DD` or UK `DD/MM/YYYY` dates. Set the sheet range to include the header and all event rows. `A:F` reads those columns from the spreadsheet's first tab; if you name the tab, use its exact name, such as `'Gig Dates'!A:F`.
 
-For local builds, copy `.env.example` to `.env` and fill in the sheet ID and API key. For GitHub Pages, add `GOOGLE_SHEETS_API_KEY` as a repository Actions secret, and add `GOOGLE_SHEETS_SPREADSHEET_ID` and optionally `GOOGLE_SHEETS_RANGE` as repository Actions variables. The spreadsheet must be readable without signing in for an API-key-only request; share it as Viewer with “Anyone with the link”. The key is used only during the build and is not included in browser code. Because this is a static site, event changes appear after the next site build/deploy.
+For local builds, copy `.env.example` to `.env` and fill in the sheet ID and API key. For GitHub Pages, add `GOOGLE_SHEETS_API_KEY` as a repository Actions secret, and add `GOOGLE_SHEETS_SPREADSHEET_ID` and optionally `GOOGLE_SHEETS_EVENT_RANGE` as repository Actions variables. The spreadsheet must be readable without signing in for an API-key-only request; share it as Viewer with “Anyone with the link”. The key is used only during the build and is not included in browser code. Because this is a static site, event changes appear after the next site build/deploy.
 
 The event reader is in `src/lib/events.ts`; the home page calls `getNextEvents(3)`.
 
