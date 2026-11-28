@@ -1,6 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { YOUTUBE_VIDEOS } from '../data/videos.ts';
+import { formatEventDate, getNextEvents } from '../lib/events.ts';
+
+const env = import.meta.env ?? {};
+const upcomingEvents = await getNextEvents({
+	apiKey: env.GOOGLE_SHEETS_API_KEY,
+	spreadsheetId: env.GOOGLE_SHEETS_SPREADSHEET_ID,
+	range: env.GOOGLE_SHEETS_RANGE || 'A:C',
+}, 3);
 ---
 
 <Layout>
@@ -33,11 +41,17 @@ import { YOUTUBE_VIDEOS } from '../data/videos.ts';
 
 		<section id="events" class="content-section" aria-labelledby="events-title">
 			<h2 id="events-title">Events</h2>
-			<ul class="event-list">
-				<li><article><h3>Lorem ipsum dolor sit amet</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></article></li>
-				<li><article><h3>Consectetur adipiscing elit</h3><p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></article></li>
-				<li><article><h3>Integer posuere erat</h3><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p></article></li>
-			</ul>
+			<div class="event-list">
+				{upcomingEvents.length ? upcomingEvents.map((event) => (
+					<div class="event-row">
+						<time datetime={event.date}>{formatEventDate(event.date)}</time>
+						<span>{event.title}</span>
+						<span class="event-row-location">{[event.venue, event.location].filter(Boolean).join(' · ')}</span>
+					</div>
+				)) : (
+					<div class="event-row events-empty">No upcoming events found.</div>
+				)}
+			</div>
 		</section>
 
 		<section id="videos" class="video-section" aria-labelledby="videos-title">
